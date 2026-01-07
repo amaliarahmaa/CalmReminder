@@ -1,0 +1,32 @@
+# Dependency
+node_modules/
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+build
+
+# misc
+.DS_Store
+*.pem
+
+# env files (SANGAT PENTING agar API key tidak bocor)
+.env
+
+# vercel
+.vercel
+
+# Dependency
+node_modules/
+
+# Credentials / Secrets
+config/firebase-admin.json
+
+# Logs & Next Build (jika ada)
+npm-debug.log*
+.next/
