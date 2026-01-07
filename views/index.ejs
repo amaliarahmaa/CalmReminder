@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calm Reminder - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-50 font-sans flex h-screen overflow-hidden">
+
+    <aside class="w-64 bg-slate-900 text-white flex flex-col hidden md:flex shadow-2xl z-20">
+        <div class="p-6 text-center border-b border-slate-800">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-2xl font-bold text-green-400 tracking-wider">Calm<span class="text-white">Reminder</span></h2>
+                    <p class="text-xs text-slate-500 mt-1 uppercase tracking-widest">Admin Dashboard</p>
+                </div>
+                <div class="text-sm">
+                    <% if (user) { %>
+                        <a href="/auth/logout" class="text-slate-300 hover:text-white">Logout (<%= user.username %>)</a>
+                    <% } else { %>
+                        <a href="/auth/login" class="text-slate-300 hover:text-white">Login</a>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+        
+        <nav class="flex-1 p-4 space-y-3">
+            <div class="text-[10px] font-bold text-slate-500 uppercase mb-2 px-2">Menu</div>
+            <a href="#" class="flex items-center gap-3 py-3 px-4 rounded-lg bg-green-600 text-white shadow-lg shadow-green-900/50 transform transition hover:scale-105">
+                <span></span> Dashboard
+            </a>
+            <a href="#" onclick="downloadCSV()" class="flex items-center gap-3 py-3 px-4 rounded-lg hover:bg-slate-800 text-slate-400 transition cursor-pointer group">
+                <span class="group-hover:text-green-400 transition">📥</span> Download Report
+            </a>
+
+            <div class="mt-8 p-4 bg-slate-800/50 rounded-xl border border-slate-700">
+                <p class="text-xs text-slate-400 mb-2 uppercase font-bold">Koneksi Sensor</p>
+                <div id="deviceStatus" class="flex items-center gap-2 text-sm font-bold text-gray-400">
+                    <span class="w-2.5 h-2.5 rounded-full bg-gray-500 animate-pulse"></span>
+                    Memuat...
+                </div>
+            </div>
+        </nav>
+        <div class="p-4 text-[10px] text-center text-slate-600 border-t border-slate-800">
+            v2.5 Analytics Build
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col h-screen overflow-hidden relative bg-slate-50">
+        
+        <header class="bg-white shadow-sm p-4 flex justify-between items-center md:hidden z-10">
+            <h1 class="font-bold text-slate-800">Admin Panel</h1>
+            <div class="flex items-center gap-3">
+                <span class="text-xs bg-green-100 text-green-600 px-2 py-1 rounded font-bold">Live</span>
+                <% if (user) { %>
+                    <a href="/auth/logout" class="text-sm text-slate-600">Logout</a>
+                <% } else { %>
+                    <a href="/auth/login" class="text-sm text-slate-600">Login</a>
+                <% } %>
+            </div>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-4 md:p-8 space-y-8">
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="p-6 rounded-2xl text-white shadow-lg transition-all duration-500 relative overflow-hidden group
+                    <%= (status === 'Stress') ? 'bg-gradient-to-br from-blue-600 to-blue-800' : 'bg-gradient-to-br from-green-500 to-green-700' %>">
+                    <div class="relative z-10">
+                        <p class="text-xs font-bold opacity-70 uppercase mb-1">Status Saat Ini</p>
+                        <h3 class="text-2xl font-black tracking-wide"><%= status %></h3>
+                        <div class="mt-3 inline-flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full backdrop-blur-sm">
+                            <span class="text-xs font-medium"><%= message %></span>
+                        </div>
+                    </div>
+                    <div class="absolute right-4 top-4 text-5xl opacity-20 group-hover:scale-110 transition">
+                        <%= (status === 'Stress') ? '😰' : '😌' %>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 relative">
+                    <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Detak Jantung</p>
+                    <div class="flex items-end gap-2 mt-1">
+                        <h3 class="text-3xl font-black text-slate-800"><%= latest.heartRate %></h3>
+                        <span class="text-xs text-red-500 font-bold mb-1">BPM</span>
+                    </div>
+                    <div class="absolute right-6 top-6 p-2 bg-red-50 rounded-lg text-red-500"></div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 relative">
+                    <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Suhu Tubuh</p>
+                    <div class="flex items-end gap-2 mt-1">
+                        <h3 class="text-3xl font-black text-slate-800"><%= latest.temp %></h3>
+                        <span class="text-xs text-orange-500 font-bold mb-1">°C</span>
+                    </div>
+                    <div class="absolute right-6 top-6 p-2 bg-orange-50 rounded-lg text-orange-500"></div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 relative">
+                    <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Kelembaban</p>
+                    <div class="flex items-end gap-2 mt-1">
+                        <h3 class="text-3xl font-black text-slate-800"><%= latest.hum || 0 %></h3>
+                        <span class="text-xs text-blue-500 font-bold mb-1">%</span>
+                    </div>
+                    <div class="absolute right-6 top-6 p-2 bg-blue-50 rounded-lg text-blue-500"></div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                <h3 class="font-bold text-slate-700 mb-4 flex items-center gap-2">
+                    <span class="w-1.5 h-5 bg-purple-500 rounded-full"></span>
+                    Statistik & Analisa Data (Keseluruhan)
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 divide-y md:divide-y-0 md:divide-x divide-slate-100">
+                    
+                    <div class="space-y-4 px-4">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-sm font-bold text-slate-500 uppercase"> Statistik Jantung</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4">
+                            <div class="text-center p-3 bg-red-50 rounded-xl">
+                                <p class="text-[10px] text-slate-400 uppercase font-bold">Tertinggi</p>
+                                <p class="text-xl font-black text-red-600 mt-1" id="maxBPM">-</p>
+                            </div>
+                            <div class="text-center p-3 bg-slate-50 rounded-xl">
+                                <p class="text-[10px] text-slate-400 uppercase font-bold">Rata-rata</p>
+                                <p class="text-xl font-black text-slate-700 mt-1" id="avgBPM">-</p>
+                            </div>
+                            <div class="text-center p-3 bg-green-50 rounded-xl">
+                                <p class="text-[10px] text-slate-400 uppercase font-bold">Terendah</p>
+                                <p class="text-xl font-black text-green-600 mt-1" id="minBPM">-</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4 px-4 pt-4 md:pt-0">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-sm font-bold text-slate-500 uppercase">Statistik Suhu</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4">
+                            <div class="text-center p-3 bg-orange-50 rounded-xl">
+                                <p class="text-[10px] text-slate-400 uppercase font-bold">Tertinggi</p>
+                                <p class="text-xl font-black text-orange-600 mt-1" id="maxTemp">-</p>
+                            </div>
+                            <div class="text-center p-3 bg-slate-50 rounded-xl">
+                                <p class="text-[10px] text-slate-400 uppercase font-bold">Rata-rata</p>
+                                <p class="text-xl font-black text-slate-700 mt-1" id="avgTemp">-</p>
+                            </div>
+                            <div class="text-center p-3 bg-cyan-50 rounded-xl">
+                                <p class="text-[10px] text-slate-400 uppercase font-bold">Terendah</p>
+                                <p class="text-xl font-black text-cyan-600 mt-1" id="minTemp">-</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-slate-700 flex items-center gap-2">
+                            <span class="w-1.5 h-5 bg-red-500 rounded-full"></span> EKG Monitor
+                        </h3>
+                        <span class="text-[10px] font-bold bg-red-50 text-red-600 px-2 py-1 rounded border border-red-100 animate-pulse"></span>
+                    </div>
+                    <div class="relative h-64 w-full">
+                        <canvas id="ecgChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 h-[150px] flex flex-col">
+                        <h3 class="text-xs font-bold text-slate-500 uppercase mb-2">Tren Suhu</h3>
+                        <div class="relative flex-1"><canvas id="tempChart"></canvas></div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 h-[150px] flex flex-col">
+                        <h3 class="text-xs font-bold text-slate-500 uppercase mb-2">Tren Kelembaban</h3>
+                        <div class="relative flex-1"><canvas id="humChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 flex flex-col h-[400px]">
+                <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                    <h3 class="font-bold text-slate-700">Data Log</h3>
+                    <button onclick="downloadCSV()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs px-3 py-2 rounded-lg font-medium transition flex items-center gap-2">
+                        <span></span> Export
+                    </button>
+                </div>
+                <div class="overflow-auto flex-1"> 
+                    <table class="w-full text-left text-sm text-slate-600">
+                        <thead class="bg-slate-50 uppercase text-[10px] font-bold text-slate-400 sticky top-0 z-10">
+                            <tr>
+                                <th class="px-6 py-3">ID</th>
+                                <th class="px-6 py-3">Waktu</th>
+                                <th class="px-6 py-3">Heart Rate</th>
+                                <th class="px-6 py-3">Suhu</th>
+                                <th class="px-6 py-3">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-50">
+                            <% history.forEach(function(row) { %>
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-6 py-2">#<%= row.id %></td>
+                                <td class="px-6 py-2 text-xs font-mono text-slate-400"><%= row.createdAt %></td>
+                                <td class="px-6 py-2 font-bold text-slate-700"><%= row.heartRate %></td>
+                                <td class="px-6 py-2"><%= row.temp %>°C</td>
+                                <td class="px-6 py-2">
+                                    <% if(row.heartRate > 100) { %>
+                                        <span class="text-blue-600 text-[10px] font-bold border border-blue-200 bg-blue-50 px-2 py-0.5 rounded-full">STRESS</span>
+                                    <% } else { %>
+                                        <span class="text-green-600 text-[10px] font-bold border border-green-200 bg-green-50 px-2 py-0.5 rounded-full">RELAX</span>
+                                    <% } %>
+                                </td>
+                            </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        const fullData = <%- JSON.stringify(history) %>;
+        const latestData = <%- JSON.stringify(latest) %>;
+        const chartData = fullData.slice(0, 50).reverse();
+
+        // --- 1. HITUNG STATISTIK (Baru!) ---
+        function calculateStats() {
+            if (fullData.length === 0) return;
+
+            // Ambil Array Angka Saja
+            const bpmArray = fullData.map(d => d.heartRate).filter(v => v > 0);
+            const tempArray = fullData.map(d => d.temp).filter(v => v > 0);
+
+            // Fungsi Helper
+            const getSum = (arr) => arr.reduce((a, b) => a + b, 0);
+            const getAvg = (arr) => (getSum(arr) / arr.length).toFixed(1);
+
+            if (bpmArray.length > 0) {
+                document.getElementById('maxBPM').innerText = Math.max(...bpmArray);
+                document.getElementById('minBPM').innerText = Math.min(...bpmArray);
+                document.getElementById('avgBPM').innerText = getAvg(bpmArray);
+            }
+
+            if (tempArray.length > 0) {
+                document.getElementById('maxTemp').innerText = Math.max(...tempArray) + "°";
+                document.getElementById('minTemp').innerText = Math.min(...tempArray) + "°";
+                document.getElementById('avgTemp').innerText = getAvg(tempArray) + "°";
+            }
+        }
+        calculateStats(); // Jalankan fungsi saat load
+
+        // --- 2. CHARTS ---
+        const labels = chartData.map(d => d.id);
+        const commonOpt = {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { x: { display: false } }, animation: false,
+            elements: { point: { radius: 0 } }
+        };
+
+        new Chart(document.getElementById('ecgChart'), {
+            type: 'line',
+            data: { labels: labels, datasets: [{ data: chartData.map(d => d.heartRate), borderColor: '#ef4444', backgroundColor: 'rgba(239,68,68,0.1)', borderWidth: 2, tension: 0.4, fill: true }] },
+            options: { ...commonOpt, scales: { x: { display: false }, y: { suggestedMin: 40, suggestedMax: 140 } } }
+        });
+
+        new Chart(document.getElementById('tempChart'), {
+            type: 'line',
+            data: { labels: labels, datasets: [{ data: chartData.map(d => d.temp), borderColor: '#f97316', backgroundColor: 'rgba(249,115,22,0.1)', borderWidth: 2, tension: 0.4, fill: true }] },
+            options: commonOpt
+        });
+
+        new Chart(document.getElementById('humChart'), {
+            type: 'line',
+            data: { labels: labels, datasets: [{ data: chartData.map(d => d.hum || 0), borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.1)', borderWidth: 2, tension: 0.4, fill: true }] },
+            options: commonOpt
+        });
+
+        // --- 3. STATUS & DOWNLOAD ---
+        function checkStatus() {
+            const el = document.getElementById('deviceStatus');
+            if (!latestData.createdAt) { el.innerText = "Offline"; return; }
+            const diff = (new Date().getTime() - new Date(latestData.createdAt).getTime()) / 1000;
+            if (diff < 15) el.innerHTML = '<span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span> <span class="text-green-400">ONLINE</span>';
+            else el.innerHTML = '<span class="w-2 h-2 bg-red-500 rounded-full"></span> <span class="text-red-400">OFFLINE</span>';
+        }
+        checkStatus();
+
+        function downloadCSV() {
+            let csv = "ID,Waktu,BPM,Suhu,Kelembaban,Status\n";
+            fullData.forEach(r => {
+                csv += `${r.id},${r.createdAt},${r.heartRate},${r.temp},${r.hum||0},${r.heartRate>100?'Stress':'Relax'}\n`;
+            });
+            const link = document.createElement("a");
+            link.href = encodeURI("data:text/csv;charset=utf-8," + csv);
+            link.download = "Data_Lengkap.csv";
+            link.click();
+        }
+
+        setTimeout(() => window.location.reload(), 3000);
+    </script>
+</body>
+</html>
