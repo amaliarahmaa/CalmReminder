@@ -6,151 +6,261 @@
     <title>Calm Reminder - Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        
+        .gradient-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #1e3a8a 0%, #312e81 50%, #581c87 100%);
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .animate-pulse-slow {
+            animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+    </style>
 </head>
-<body class="bg-slate-50 font-sans flex h-screen overflow-hidden">
+<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50 font-sans flex h-screen overflow-hidden">
 
-    <aside class="w-64 bg-slate-900 text-white flex flex-col hidden md:flex shadow-2xl z-20">
-        <div class="p-6 text-center border-b border-slate-800">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h2 class="text-2xl font-bold text-green-400 tracking-wider">Calm<span class="text-white">Reminder</span></h2>
-                    <p class="text-xs text-slate-500 mt-1 uppercase tracking-widest">Admin Dashboard</p>
+    <!-- ========== SIDEBAR ========== -->
+    <aside class="w-64 gradient-bg text-white flex flex-col hidden md:flex shadow-2xl z-20">
+        <div class="p-6 border-b border-white/10">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-blue-400 to-purple-500 rounded-xl flex items-center justify-center text-2xl">
+                    🧘
                 </div>
-                <div class="text-sm">
-                    <% if (user) { %>
-                        <a href="/auth/logout" class="text-slate-300 hover:text-white">Logout (<%= user.username %>)</a>
-                    <% } else { %>
-                        <a href="/auth/login" class="text-slate-300 hover:text-white">Login</a>
-                    <% } %>
+                <div>
+                    <h2 class="text-xl font-bold tracking-tight">Calm<span class="text-blue-300">Reminder</span></h2>
+                    <p class="text-xs text-white/60 uppercase tracking-widest">Dashboard</p>
                 </div>
             </div>
         </div>
         
-        <nav class="flex-1 p-4 space-y-3">
-            <div class="text-[10px] font-bold text-slate-500 uppercase mb-2 px-2">Menu</div>
-            <a href="#" class="flex items-center gap-3 py-3 px-4 rounded-lg bg-green-600 text-white shadow-lg shadow-green-900/50 transform transition hover:scale-105">
-                <span></span> Dashboard
+        <nav class="flex-1 p-4 space-y-2">
+            <div class="text-[10px] font-bold text-white/40 uppercase mb-3 px-2">Menu</div>
+            <a href="#" class="flex items-center gap-3 py-3 px-4 rounded-xl glass-effect text-white shadow-lg transform transition hover:scale-105">
+                <span>📊</span> Dashboard
             </a>
-            <a href="#" onclick="downloadCSV()" class="flex items-center gap-3 py-3 px-4 rounded-lg hover:bg-slate-800 text-slate-400 transition cursor-pointer group">
-                <span class="group-hover:text-green-400 transition">📥</span> Download Report
+            <a href="#" onclick="downloadCSV()" class="flex items-center gap-3 py-3 px-4 rounded-xl hover:bg-white/10 text-white/70 transition cursor-pointer group">
+                <span class="group-hover:text-blue-300 transition">📥</span> Download Report
             </a>
 
-            <div class="mt-8 p-4 bg-slate-800/50 rounded-xl border border-slate-700">
-                <p class="text-xs text-slate-400 mb-2 uppercase font-bold">Koneksi Sensor</p>
-                <div id="deviceStatus" class="flex items-center gap-2 text-sm font-bold text-gray-400">
-                    <span class="w-2.5 h-2.5 rounded-full bg-gray-500 animate-pulse"></span>
+            <div class="mt-8 p-4 glass-effect rounded-xl">
+                <p class="text-xs text-white/60 mb-2 uppercase font-bold">Koneksi Sensor</p>
+                <div id="deviceStatus" class="flex items-center gap-2 text-sm font-bold text-white/40">
+                    <span class="w-2.5 h-2.5 rounded-full bg-gray-400 animate-pulse"></span>
                     Memuat...
                 </div>
             </div>
+
+            <div class="mt-4 p-4 glass-effect rounded-xl">
+                <% if (user) { %>
+                    <p class="text-xs text-white/60 mb-1">Logged in as</p>
+                    <p class="text-sm font-bold text-white"><%= user.username %></p>
+                    <a href="/auth/logout" class="text-xs text-blue-300 hover:text-blue-200 mt-2 inline-block">Logout →</a>
+                <% } else { %>
+                    <a href="/auth/login" class="text-sm text-blue-300 hover:text-blue-200">Logout →</a>
+                <% } %>
+            </div>
         </nav>
-        <div class="p-4 text-[10px] text-center text-slate-600 border-t border-slate-800">
-            v2.5 Analytics Build
+        
+        <div class="p-4 text-[10px] text-center text-white/30 border-t border-white/10">
+            v3.1 LM35 Edition
         </div>
     </aside>
 
-    <main class="flex-1 flex flex-col h-screen overflow-hidden relative bg-slate-50">
+    <!-- ========== MAIN CONTENT ========== -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden relative">
         
-        <header class="bg-white shadow-sm p-4 flex justify-between items-center md:hidden z-10">
+        <!-- Mobile Header -->
+        <header class="bg-white/80 backdrop-blur-md shadow-sm p-4 flex justify-between items-center md:hidden z-10">
             <h1 class="font-bold text-slate-800">Admin Panel</h1>
             <div class="flex items-center gap-3">
-                <span class="text-xs bg-green-100 text-green-600 px-2 py-1 rounded font-bold">Live</span>
-                <% if (user) { %>
-                    <a href="/auth/logout" class="text-sm text-slate-600">Logout</a>
-                <% } else { %>
-                    <a href="/auth/login" class="text-sm text-slate-600">Login</a>
-                <% } %>
+                <span class="text-xs bg-gradient-to-r from-blue-500 to-purple-500 text-white px-3 py-1 rounded-full font-bold">Live</span>
             </div>
         </header>
 
-        <div class="flex-1 overflow-y-auto p-4 md:p-8 space-y-8">
+        <div class="flex-1 overflow-y-auto p-4 md:p-8 space-y-6">
             
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div class="p-6 rounded-2xl text-white shadow-lg transition-all duration-500 relative overflow-hidden group
-                    <%= (status === 'Stress') ? 'bg-gradient-to-br from-blue-600 to-blue-800' : 'bg-gradient-to-br from-green-500 to-green-700' %>">
+            <!-- ========== STATUS CARDS ========== -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Status Card -->
+                <div class="lg:col-span-1 p-6 rounded-2xl text-white shadow-xl transition-all duration-500 relative overflow-hidden group card-hover
+                    <%= (status === 'Stress') ? 'bg-gradient-to-br from-blue-500 via-blue-600 to-purple-600' : 'bg-gradient-to-br from-emerald-400 via-green-500 to-teal-600' %>">
                     <div class="relative z-10">
-                        <p class="text-xs font-bold opacity-70 uppercase mb-1">Status Saat Ini</p>
-                        <h3 class="text-2xl font-black tracking-wide"><%= status %></h3>
-                        <div class="mt-3 inline-flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full backdrop-blur-sm">
-                            <span class="text-xs font-medium"><%= message %></span>
+                        <p class="text-xs font-semibold opacity-90 uppercase mb-1 tracking-wider">Status Saat Ini</p>
+                        <h3 id="currentStatus" class="text-3xl font-black tracking-tight mb-2"><%= status %></h3>
+                        <div class="inline-flex items-center gap-2 bg-white/20 px-3 py-1.5 rounded-full backdrop-blur-sm">
+                            <span id="statusMessage" class="text-xs font-medium"><%= message %></span>
                         </div>
                     </div>
-                    <div class="absolute right-4 top-4 text-5xl opacity-20 group-hover:scale-110 transition">
+                    <div class="absolute -right-4 -top-4 text-7xl opacity-20 group-hover:scale-110 group-hover:rotate-12 transition-all duration-500">
                         <%= (status === 'Stress') ? '😰' : '😌' %>
                     </div>
                 </div>
 
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 relative">
-                    <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Detak Jantung</p>
-                    <div class="flex items-end gap-2 mt-1">
-                        <h3 class="text-3xl font-black text-slate-800"><%= latest.heartRate %></h3>
-                        <span class="text-xs text-red-500 font-bold mb-1">BPM</span>
+                <!-- Heart Rate Card -->
+                <div class="bg-white/90 backdrop-blur-md p-6 rounded-2xl shadow-lg border border-white/50 relative card-hover group overflow-hidden">
+                    <div class="absolute right-4 top-4 p-2 bg-gradient-to-br from-red-50 to-pink-50 rounded-lg text-xl opacity-50">❤️</div>
+                    <p class="text-slate-500 text-xs font-bold uppercase tracking-wider mb-1">Detak Jantung</p>
+                    <div class="flex items-end gap-2 mt-2">
+                        <h3 id="liveHeartRate" class="text-4xl font-black bg-gradient-to-r from-red-500 to-pink-500 bg-clip-text text-transparent"><%= latest?.heartRate || 0 %></h3>
+                        <span class="text-xs text-red-500 font-bold mb-2">BPM</span>
                     </div>
-                    <div class="absolute right-6 top-6 p-2 bg-red-50 rounded-lg text-red-500"></div>
                 </div>
 
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 relative">
-                    <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Suhu Tubuh</p>
-                    <div class="flex items-end gap-2 mt-1">
-                        <h3 class="text-3xl font-black text-slate-800"><%= latest.temp %></h3>
-                        <span class="text-xs text-orange-500 font-bold mb-1">°C</span>
+                <!-- Temperature Card -->
+                <div class="bg-white/90 backdrop-blur-md p-6 rounded-2xl shadow-lg border border-white/50 relative card-hover group overflow-hidden">
+                    <div class="absolute right-4 top-4 p-2 bg-gradient-to-br from-orange-50 to-red-50 rounded-lg text-xl opacity-50">🌡️</div>
+                    <p class="text-slate-500 text-xs font-bold uppercase tracking-wider mb-1">Suhu Tubuh</p>
+                    <div class="flex items-end gap-2 mt-2">
+                        <h3 id="liveTemp" class="text-4xl font-black bg-gradient-to-r from-orange-500 to-red-500 bg-clip-text text-transparent"><%= latest?.temp || 0 %></h3>
+                        <span class="text-xs text-orange-500 font-bold mb-2">°C</span>
                     </div>
-                    <div class="absolute right-6 top-6 p-2 bg-orange-50 rounded-lg text-orange-500"></div>
                 </div>
 
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 relative">
-                    <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">Kelembaban</p>
-                    <div class="flex items-end gap-2 mt-1">
-                        <h3 class="text-3xl font-black text-slate-800"><%= latest.hum || 0 %></h3>
-                        <span class="text-xs text-blue-500 font-bold mb-1">%</span>
+                <!-- Accelerometer Card -->
+                <div class="bg-white/90 backdrop-blur-md p-6 rounded-2xl shadow-lg border border-white/50 relative card-hover group overflow-hidden">
+                    <div class="absolute right-4 top-4 p-2 bg-gradient-to-br from-purple-50 to-indigo-50 rounded-lg text-xl opacity-50">📐</div>
+                    <p class="text-slate-500 text-xs font-bold uppercase tracking-wider mb-1">Accelerometer</p>
+                    <div class="mt-2 space-y-1.5 pr-12">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] text-slate-400 font-bold">X:</span>
+                            <span id="liveAccX" class="text-sm font-black text-slate-700">0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] text-slate-400 font-bold">Y:</span>
+                            <span id="liveAccY" class="text-sm font-black text-slate-700">0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] text-slate-400 font-bold">Z:</span>
+                            <span id="liveAccZ" class="text-sm font-black text-slate-700">9.81</span>
+                        </div>
                     </div>
-                    <div class="absolute right-6 top-6 p-2 bg-blue-50 rounded-lg text-blue-500"></div>
                 </div>
             </div>
 
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
-                <h3 class="font-bold text-slate-700 mb-4 flex items-center gap-2">
-                    <span class="w-1.5 h-5 bg-purple-500 rounded-full"></span>
-                    Statistik & Analisa Data (Keseluruhan)
+            <!-- ========== LED CONTROL ========== -->
+            <div class="bg-white/90 backdrop-blur-md rounded-2xl shadow-lg border border-white/50 p-6 card-hover">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="font-bold text-slate-700 flex items-center gap-2 text-lg">
+                        <span class="w-1 h-6 bg-gradient-to-b from-yellow-500 to-amber-500 rounded-full"></span>
+                        Kontrol LED Perangkat
+                    </h3>
+                    <div id="ledStatusIndicator" class="flex items-center gap-2 bg-gray-100 px-3 py-1.5 rounded-full border border-gray-200">
+                        <span class="w-2 h-2 bg-gray-400 rounded-full"></span>
+                        <span class="text-xs font-bold text-gray-600">Unknown</span>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- LED Merah (Manual ON) -->
+                    <button onclick="ledOn()" class="group relative overflow-hidden bg-gradient-to-br from-red-500 via-red-600 to-rose-600 hover:from-red-600 hover:via-red-700 hover:to-rose-700 text-white font-bold py-6 px-8 rounded-2xl shadow-lg transition-all duration-300 transform hover:scale-105 hover:shadow-2xl">
+                        <div class="absolute -right-4 -top-4 text-6xl opacity-20 group-hover:scale-110 group-hover:rotate-12 transition-all duration-500">🔴</div>
+                        <div class="relative z-10">
+                            <div class="text-3xl mb-2">🔴</div>
+                            <div class="text-lg font-black">LED MERAH</div>
+                            <div class="text-xs opacity-80 mt-1">Manual ON (Stress Mode)</div>
+                        </div>
+                    </button>
+                    
+                    <!-- LED Hijau (Manual OFF) -->
+                    <button onclick="ledOff()" class="group relative overflow-hidden bg-gradient-to-br from-green-500 via-emerald-500 to-teal-600 hover:from-green-600 hover:via-emerald-600 hover:to-teal-700 text-white font-bold py-6 px-8 rounded-2xl shadow-lg transition-all duration-300 transform hover:scale-105 hover:shadow-2xl">
+                        <div class="absolute -right-4 -top-4 text-6xl opacity-20 group-hover:scale-110 group-hover:rotate-12 transition-all duration-500">🟢</div>
+                        <div class="relative z-10">
+                            <div class="text-3xl mb-2">🟢</div>
+                            <div class="text-lg font-black">LED HIJAU</div>
+                            <div class="text-xs opacity-80 mt-1">Manual ON (Relax Mode)</div>
+                        </div>
+                    </button>
+                    
+                    <!-- AUTO Mode -->
+                    <button onclick="ledAuto()" class="group relative overflow-hidden bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 hover:from-blue-600 hover:via-indigo-600 hover:to-purple-700 text-white font-bold py-6 px-8 rounded-2xl shadow-lg transition-all duration-300 transform hover:scale-105 hover:shadow-2xl">
+                        <div class="absolute -right-4 -top-4 text-6xl opacity-20 group-hover:scale-110 group-hover:rotate-12 transition-all duration-500">🤖</div>
+                        <div class="relative z-10">
+                            <div class="text-3xl mb-2">🤖</div>
+                            <div class="text-lg font-black">AUTO MODE</div>
+                            <div class="text-xs opacity-80 mt-1">Otomatis Berdasarkan Sensor</div>
+                        </div>
+                    </button>
+                </div>
+                
+                <!-- LED Activity Log -->
+                <div class="mt-6 p-4 bg-gradient-to-r from-slate-50 to-gray-50 rounded-xl border border-slate-100">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="text-xs font-bold text-slate-600">📝 Activity Log</span>
+                    </div>
+                    <div id="ledActivityLog" class="text-xs text-slate-500 font-mono space-y-1 max-h-32 overflow-y-auto">
+                        <div class="text-slate-400">Menunggu perintah...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== STATISTICS ========== -->
+            <div class="bg-white/90 backdrop-blur-md rounded-2xl shadow-lg border border-white/50 p-6 card-hover">
+                <h3 class="font-bold text-slate-700 mb-6 flex items-center gap-2 text-lg">
+                    <span class="w-1 h-6 bg-gradient-to-b from-purple-500 to-blue-500 rounded-full"></span>
+                    Statistik & Analisa Data
                 </h3>
                 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 divide-y md:divide-y-0 md:divide-x divide-slate-100">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                     
-                    <div class="space-y-4 px-4">
-                        <div class="flex items-center gap-2 mb-2">
-                            <span class="text-sm font-bold text-slate-500 uppercase"> Statistik Jantung</span>
+                    <!-- Heart Rate Stats -->
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="text-sm font-bold text-slate-600">📈 Statistik Jantung</span>
                         </div>
-                        <div class="grid grid-cols-3 gap-4">
-                            <div class="text-center p-3 bg-red-50 rounded-xl">
-                                <p class="text-[10px] text-slate-400 uppercase font-bold">Tertinggi</p>
-                                <p class="text-xl font-black text-red-600 mt-1" id="maxBPM">-</p>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div class="text-center p-4 bg-gradient-to-br from-red-50 to-pink-50 rounded-xl border border-red-100/50">
+                                <p class="text-[10px] text-slate-500 uppercase font-bold mb-1">Tertinggi</p>
+                                <p class="text-2xl font-black text-red-600" id="maxBPM">-</p>
                             </div>
-                            <div class="text-center p-3 bg-slate-50 rounded-xl">
-                                <p class="text-[10px] text-slate-400 uppercase font-bold">Rata-rata</p>
-                                <p class="text-xl font-black text-slate-700 mt-1" id="avgBPM">-</p>
+                            <div class="text-center p-4 bg-gradient-to-br from-slate-50 to-gray-50 rounded-xl border border-slate-100">
+                                <p class="text-[10px] text-slate-500 uppercase font-bold mb-1">Rata-rata</p>
+                                <p class="text-2xl font-black text-slate-700" id="avgBPM">-</p>
                             </div>
-                            <div class="text-center p-3 bg-green-50 rounded-xl">
-                                <p class="text-[10px] text-slate-400 uppercase font-bold">Terendah</p>
-                                <p class="text-xl font-black text-green-600 mt-1" id="minBPM">-</p>
+                            <div class="text-center p-4 bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl border border-green-100/50">
+                                <p class="text-[10px] text-slate-500 uppercase font-bold mb-1">Terendah</p>
+                                <p class="text-2xl font-black text-green-600" id="minBPM">-</p>
                             </div>
                         </div>
                     </div>
 
-                    <div class="space-y-4 px-4 pt-4 md:pt-0">
-                        <div class="flex items-center gap-2 mb-2">
-                            <span class="text-sm font-bold text-slate-500 uppercase">Statistik Suhu</span>
+                    <!-- Temperature Stats -->
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="text-sm font-bold text-slate-600">🌡️ Statistik Suhu</span>
                         </div>
-                        <div class="grid grid-cols-3 gap-4">
-                            <div class="text-center p-3 bg-orange-50 rounded-xl">
-                                <p class="text-[10px] text-slate-400 uppercase font-bold">Tertinggi</p>
-                                <p class="text-xl font-black text-orange-600 mt-1" id="maxTemp">-</p>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div class="text-center p-4 bg-gradient-to-br from-orange-50 to-red-50 rounded-xl border border-orange-100/50">
+                                <p class="text-[10px] text-slate-500 uppercase font-bold mb-1">Tertinggi</p>
+                                <p class="text-2xl font-black text-orange-600" id="maxTemp">-</p>
                             </div>
-                            <div class="text-center p-3 bg-slate-50 rounded-xl">
-                                <p class="text-[10px] text-slate-400 uppercase font-bold">Rata-rata</p>
-                                <p class="text-xl font-black text-slate-700 mt-1" id="avgTemp">-</p>
+                            <div class="text-center p-4 bg-gradient-to-br from-slate-50 to-gray-50 rounded-xl border border-slate-100">
+                                <p class="text-[10px] text-slate-500 uppercase font-bold mb-1">Rata-rata</p>
+                                <p class="text-2xl font-black text-slate-700" id="avgTemp">-</p>
                             </div>
-                            <div class="text-center p-3 bg-cyan-50 rounded-xl">
-                                <p class="text-[10px] text-slate-400 uppercase font-bold">Terendah</p>
-                                <p class="text-xl font-black text-cyan-600 mt-1" id="minTemp">-</p>
+                            <div class="text-center p-4 bg-gradient-to-br from-cyan-50 to-blue-50 rounded-xl border border-cyan-100/50">
+                                <p class="text-[10px] text-slate-500 uppercase font-bold mb-1">Terendah</p>
+                                <p class="text-2xl font-black text-cyan-600" id="minTemp">-</p>
                             </div>
                         </div>
                     </div>
@@ -158,65 +268,97 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+            <!-- ========== CHARTS ========== -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- EKG Monitor -->
+                <div class="bg-white/90 backdrop-blur-md p-6 rounded-2xl shadow-lg border border-white/50 card-hover">
                     <div class="flex justify-between items-center mb-4">
                         <h3 class="font-bold text-slate-700 flex items-center gap-2">
-                            <span class="w-1.5 h-5 bg-red-500 rounded-full"></span> EKG Monitor
+                            <span class="w-1 h-5 bg-gradient-to-b from-red-500 to-pink-500 rounded-full"></span> 
+                            EKG Monitor (Live)
                         </h3>
-                        <span class="text-[10px] font-bold bg-red-50 text-red-600 px-2 py-1 rounded border border-red-100 animate-pulse"></span>
+                        <span id="mqttStatus" class="text-[10px] font-bold bg-gray-100 text-gray-600 px-3 py-1.5 rounded-full border border-gray-200">● Connecting...</span>
                     </div>
-                    <div class="relative h-64 w-full">
+                    <div class="relative h-64 w-full bg-gradient-to-br from-slate-50 to-gray-50 rounded-xl p-4">
                         <canvas id="ecgChart"></canvas>
                     </div>
                 </div>
 
-                <div class="space-y-6">
-                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 h-[150px] flex flex-col">
-                        <h3 class="text-xs font-bold text-slate-500 uppercase mb-2">Tren Suhu</h3>
-                        <div class="relative flex-1"><canvas id="tempChart"></canvas></div>
-                    </div>
-                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 h-[150px] flex flex-col">
-                        <h3 class="text-xs font-bold text-slate-500 uppercase mb-2">Tren Kelembaban</h3>
-                        <div class="relative flex-1"><canvas id="humChart"></canvas></div>
+                <!-- Temperature Chart -->
+                <div class="bg-white/90 backdrop-blur-md p-6 rounded-2xl shadow-lg border border-white/50 card-hover">
+                    <h3 class="text-sm font-bold text-slate-600 uppercase mb-4 flex items-center gap-2">
+                        <span class="w-1 h-5 bg-gradient-to-b from-orange-500 to-red-500 rounded-full"></span>
+                        Tren Suhu Tubuh
+                    </h3>
+                    <div class="relative h-64 w-full">
+                        <canvas id="tempChart"></canvas>
                     </div>
                 </div>
             </div>
 
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 flex flex-col h-[400px]">
-                <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-                    <h3 class="font-bold text-slate-700">Data Log</h3>
-                    <button onclick="downloadCSV()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs px-3 py-2 rounded-lg font-medium transition flex items-center gap-2">
-                        <span></span> Export
+            <!-- Accelerometer Chart -->
+            <div class="bg-white/90 backdrop-blur-md p-6 rounded-2xl shadow-lg border border-white/50 card-hover">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold text-slate-700 flex items-center gap-2">
+                        <span class="w-1 h-5 bg-gradient-to-b from-purple-500 to-indigo-500 rounded-full"></span> 
+                        Movement Monitor (Accelerometer)
+                    </h3>
+                    <span class="text-[10px] font-bold bg-gradient-to-r from-purple-100 to-indigo-100 text-purple-700 px-3 py-1.5 rounded-full border border-purple-200">XYZ Axis</span>
+                </div>
+                <div class="relative h-64 w-full bg-gradient-to-br from-purple-50 to-indigo-50 rounded-xl p-4">
+                    <canvas id="accChart"></canvas>
+                </div>
+            </div>
+
+            <!-- ========== DATA LOG TABLE ========== -->
+            <div class="bg-white/90 backdrop-blur-md rounded-2xl shadow-lg border border-white/50 flex flex-col h-[400px] card-hover">
+                <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-gradient-to-r from-blue-50 to-purple-50">
+                    <h3 class="font-bold text-slate-700 flex items-center gap-2">
+                        <span class="w-1 h-5 bg-gradient-to-b from-blue-500 to-purple-500 rounded-full"></span>
+                        📋 Data Log (Real-time)
+                    </h3>
+                    <button onclick="downloadCSV()" class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white text-xs px-4 py-2 rounded-xl font-medium transition flex items-center gap-2 shadow-lg">
+                        <span>📥</span> Export CSV
                     </button>
                 </div>
                 <div class="overflow-auto flex-1"> 
                     <table class="w-full text-left text-sm text-slate-600">
-                        <thead class="bg-slate-50 uppercase text-[10px] font-bold text-slate-400 sticky top-0 z-10">
+                        <thead class="bg-gradient-to-r from-slate-50 to-gray-50 uppercase text-[10px] font-bold text-slate-500 sticky top-0 z-10">
                             <tr>
-                                <th class="px-6 py-3">ID</th>
-                                <th class="px-6 py-3">Waktu</th>
-                                <th class="px-6 py-3">Heart Rate</th>
-                                <th class="px-6 py-3">Suhu</th>
-                                <th class="px-6 py-3">Status</th>
+                                <th class="px-6 py-4">User</th>
+                                <th class="px-6 py-4">Waktu</th>
+                                <th class="px-6 py-4">Heart Rate</th>
+                                <th class="px-6 py-4">Suhu</th>
+                                <th class="px-6 py-4">Status</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-50">
-                            <% history.forEach(function(row) { %>
-                            <tr class="hover:bg-slate-50">
-                                <td class="px-6 py-2">#<%= row.id %></td>
-                                <td class="px-6 py-2 text-xs font-mono text-slate-400"><%= row.createdAt %></td>
-                                <td class="px-6 py-2 font-bold text-slate-700"><%= row.heartRate %></td>
-                                <td class="px-6 py-2"><%= row.temp %>°C</td>
-                                <td class="px-6 py-2">
-                                    <% if(row.heartRate > 100) { %>
-                                        <span class="text-blue-600 text-[10px] font-bold border border-blue-200 bg-blue-50 px-2 py-0.5 rounded-full">STRESS</span>
-                                    <% } else { %>
-                                        <span class="text-green-600 text-[10px] font-bold border border-green-200 bg-green-50 px-2 py-0.5 rounded-full">RELAX</span>
-                                    <% } %>
-                                </td>
-                            </tr>
-                            <% }); %>
+                        <tbody id="dataLogBody" class="divide-y divide-slate-50">
+                            <% if (history && history.length > 0) { %>
+                                <% history.forEach(function(row) { %>
+                                <tr class="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 transition-colors">
+                                    <td class="px-6 py-3 text-xs text-slate-600 font-medium"><%= row.email || '-' %></td>
+                                    <td class="px-6 py-3 text-xs font-mono text-slate-400"><%= row.timestamp || row.createdAt %></td>
+                                    <td class="px-6 py-3 font-bold text-slate-800"><%= row.heartRate %> <span class="text-xs text-red-500">BPM</span></td>
+                                    <td class="px-6 py-3 font-semibold text-slate-700"><%= row.temp %>°C</td>
+                                    <td class="px-6 py-3">
+                                        <% if(row.heartRate > 100) { %>
+                                            <span class="text-blue-600 text-[10px] font-bold border border-blue-200 bg-gradient-to-r from-blue-50 to-purple-50 px-3 py-1 rounded-full">STRESS</span>
+                                        <% } else { %>
+                                            <span class="text-green-600 text-[10px] font-bold border border-green-200 bg-gradient-to-r from-green-50 to-emerald-50 px-3 py-1 rounded-full">RELAX</span>
+                                        <% } %>
+                                    </td>
+                                </tr>
+                                <% }); %>
+                            <% } else { %>
+                                <tr>
+                                    <td colspan="5" class="px-6 py-8 text-center text-slate-400">
+                                        <div class="flex flex-col items-center gap-2">
+                                            <span class="text-3xl">📊</span>
+                                            <span>Data belum tersedia. Menunggu sensor...</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% } %>
                         </tbody>
                     </table>
                 </div>
@@ -225,86 +367,476 @@
         </div>
     </main>
 
-    <script>
-        const fullData = <%- JSON.stringify(history) %>;
-        const latestData = <%- JSON.stringify(latest) %>;
-        const chartData = fullData.slice(0, 50).reverse();
+    <!-- ========== SOCKET.IO CLIENT ========== -->
+    <script src="/socket.io/socket.io.js"></script>
 
-        // --- 1. HITUNG STATISTIK (Baru!) ---
+    <script>
+        // ========== DATA DARI SERVER (Firestore) ==========
+        const fullData = JSON.parse('<%- JSON.stringify(history || []) %>');
+        const latestData = JSON.parse('<%- JSON.stringify(latest || {}) %>');
+        
+        console.log('📦 Loaded from Firestore:', fullData.length, 'records');
+
+        // ========== CHART SETUP ==========
+        const maxPoints = 50;
+        let ekgData = fullData.slice(0, maxPoints).reverse().map(d => d.heartRate || 0);
+        let ekgLabels = Array.from({length: ekgData.length}, (_, i) => i);
+        
+        const commonOpt = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { 
+                legend: { display: false },
+                tooltip: { enabled: true }
+            },
+            animation: { duration: 0 },
+            elements: { point: { radius: 0 } }
+        };
+        
+        // ========== EKG CHART (MQTT LIVE) ==========
+        const ekgChart = new Chart(document.getElementById('ecgChart'), {
+            type: 'line',
+            data: {
+                labels: ekgLabels,
+                datasets: [{
+                    data: ekgData,
+                    borderColor: '#ef4444',
+                    backgroundColor: 'rgba(239,68,68,0.1)',
+                    borderWidth: 2.5,
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                ...commonOpt,
+                scales: {
+                    x: { display: false },
+                    y: { 
+                        suggestedMin: 40, 
+                        suggestedMax: 140,
+                        ticks: { color: '#94a3b8' },
+                        grid: { color: 'rgba(148, 163, 184, 0.1)' }
+                    }
+                }
+            }
+        });
+
+        // ========== ACCELEROMETER CHART ==========
+        let accXData = Array(maxPoints).fill(0);
+        let accYData = Array(maxPoints).fill(0);
+        let accZData = Array(maxPoints).fill(0);
+
+        const accChart = new Chart(document.getElementById('accChart'), {
+            type: 'line',
+            data: {
+                labels: Array.from({length: maxPoints}, (_, i) => i),
+                datasets: [
+                    {
+                        label: 'X Axis',
+                        data: accXData,
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239,68,68,0.1)',
+                        borderWidth: 2,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Y Axis',
+                        data: accYData,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16,185,129,0.1)',
+                        borderWidth: 2,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Z Axis',
+                        data: accZData,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59,130,246,0.1)',
+                        borderWidth: 2,
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: {
+                ...commonOpt,
+                plugins: { 
+                    legend: { 
+                        display: true, 
+                        position: 'top',
+                        labels: { 
+                            color: '#64748b',
+                            font: { size: 11, weight: 'bold' }
+                        }
+                    }
+                },
+                scales: {
+                    x: { display: false },
+                    y: { 
+                        suggestedMin: -10, 
+                        suggestedMax: 10,
+                        ticks: { color: '#94a3b8' },
+                        grid: { color: 'rgba(148, 163, 184, 0.1)' }
+                    }
+                }
+            }
+        });
+        
+        // ========== SOCKET.IO CONNECTION ==========
+        const socket = io({
+            reconnection: true,
+            reconnectionDelay: 1000,
+            reconnectionDelayMax: 5000,
+            reconnectionAttempts: 5
+        });
+        
+        let connectionTimeout = setTimeout(() => {
+            console.warn('⚠️ Connection timeout - Socket.IO might not be available');
+            document.getElementById('deviceStatus').innerHTML = 
+                '<span class="w-2.5 h-2.5 bg-yellow-400 rounded-full"></span> <span class="text-yellow-300">NO MQTT</span>';
+            document.getElementById('mqttStatus').innerHTML = '● NO SOCKET';
+            document.getElementById('mqttStatus').className = 'text-[10px] font-bold bg-yellow-100 text-yellow-600 px-3 py-1.5 rounded-full border border-yellow-200';
+        }, 5000);
+        
+        socket.on('connect', () => {
+            clearTimeout(connectionTimeout);
+            console.log('✅ WebSocket connected - ID:', socket.id);
+            document.getElementById('deviceStatus').innerHTML = 
+                '<span class="w-2.5 h-2.5 bg-green-400 rounded-full animate-pulse"></span> <span class="text-green-300">ONLINE</span>';
+            document.getElementById('mqttStatus').innerHTML = '● LIVE';
+            document.getElementById('mqttStatus').className = 'text-[10px] font-bold bg-gradient-to-r from-green-100 to-emerald-100 text-green-600 px-3 py-1.5 rounded-full border border-green-200 animate-pulse';
+        });
+        
+        socket.on('connect_error', (error) => {
+            console.error('❌ Connection error:', error);
+            document.getElementById('deviceStatus').innerHTML = 
+                '<span class="w-2.5 h-2.5 bg-red-400 rounded-full"></span> <span class="text-red-300">ERROR</span>';
+        });
+        
+        socket.on('disconnect', (reason) => {
+            console.log('❌ WebSocket disconnected:', reason);
+            document.getElementById('deviceStatus').innerHTML = 
+                '<span class="w-2.5 h-2.5 bg-red-400 rounded-full"></span> <span class="text-red-300">OFFLINE</span>';
+            document.getElementById('mqttStatus').innerHTML = '● OFFLINE';
+            document.getElementById('mqttStatus').className = 'text-[10px] font-bold bg-gray-100 text-gray-600 px-3 py-1.5 rounded-full border border-gray-200';
+        });
+        
+        // ========== UPDATE CHART & CARDS REAL-TIME ==========
+        socket.on('sensorData', (data) => {
+            console.log('📊 Live MQTT data:', data);
+            
+            // Update EKG Chart
+            if (data.heartRate) {
+                ekgData.push(data.heartRate);
+                if (ekgData.length > maxPoints) ekgData.shift();
+                ekgChart.data.labels = Array.from({length: ekgData.length}, (_, i) => i);
+                ekgChart.data.datasets[0].data = ekgData;
+                ekgChart.update('none');
+            }
+            
+            // Update Live Cards
+            if (data.heartRate) {
+                document.getElementById('liveHeartRate').innerText = data.heartRate;
+            }
+            if (data.temp) {
+                document.getElementById('liveTemp').innerText = parseFloat(data.temp).toFixed(1);
+            }
+            
+            // Update Accelerometer Cards & Chart
+            if (data.mpu) {
+                if (data.mpu.accX !== undefined) {
+                    document.getElementById('liveAccX').innerText = parseFloat(data.mpu.accX).toFixed(2);
+                    accXData.push(data.mpu.accX);
+                    if (accXData.length > maxPoints) accXData.shift();
+                }
+                if (data.mpu.accY !== undefined) {
+                    document.getElementById('liveAccY').innerText = parseFloat(data.mpu.accY).toFixed(2);
+                    accYData.push(data.mpu.accY);
+                    if (accYData.length > maxPoints) accYData.shift();
+                }
+                if (data.mpu.accZ !== undefined) {
+                    document.getElementById('liveAccZ').innerText = parseFloat(data.mpu.accZ).toFixed(2);
+                    accZData.push(data.mpu.accZ);
+                    if (accZData.length > maxPoints) accZData.shift();
+                }
+                
+                accChart.data.datasets[0].data = accXData;
+                accChart.data.datasets[1].data = accYData;
+                accChart.data.datasets[2].data = accZData;
+                accChart.update('none');
+            }
+
+            // Update Status Card & LED Auto Sync
+            if (data.heartRate || data.temp) {
+                const statusCard = document.getElementById('currentStatus').parentElement.parentElement;
+                const statusText = document.getElementById('currentStatus');
+                const statusMsg = document.getElementById('statusMessage');
+                
+                // Determine if stress
+                const isStress = data.heartRate > 100 || data.temp > 37.0;
+                
+                if (isStress) {
+                    statusCard.className = statusCard.className.replace(/from-\w+-\d+\s+via-\w+-\d+\s+to-\w+-\d+/, 'from-red-500 via-rose-600 to-pink-600');
+                    statusText.innerText = 'Stress';
+                    statusMsg.innerText = 'Detak jantung atau suhu tinggi terdeteksi';
+                } else {
+                    statusCard.className = statusCard.className.replace(/from-\w+-\d+\s+via-\w+-\d+\s+to-\w+-\d+/, 'from-emerald-400 via-green-500 to-teal-600');
+                    statusText.innerText = 'Relax';
+                    statusMsg.innerText = 'Kondisi normal dan stabil';
+                }
+                
+                // Auto update LED status indicator when in AUTO mode
+                if (data.ledMode === 'AUTO' && ledMode === 'auto') {
+                    if (isStress) {
+                        updateLedStatus('on', 'AUTO: LED Merah (Stress)');
+                    } else {
+                        updateLedStatus('off', 'AUTO: LED Hijau (Relax)');
+                    }
+                }
+            }
+                        
+            // ========== AUTO-REFRESH DATA LOG TABLE ==========
+            if (data.heartRate && data.temp) {
+                addDataLogRow(data);
+                // Add to fullData for CSV export
+                fullData.unshift(data);
+                if (fullData.length > 1000) fullData.pop(); // Keep max 1000 records
+                
+                // Recalculate statistics
+                calculateStats();
+            }
+        });
+        
+        // Function to add new row to data log table
+        function addDataLogRow(data) {
+            const tbody = document.getElementById('dataLogBody');
+            
+            // Check if table is empty (has placeholder)
+            if (tbody.querySelector('td[colspan]')) {
+                tbody.innerHTML = '';
+            }
+            
+            const newRow = document.createElement('tr');
+            newRow.className = 'hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 transition-colors';
+            
+            const timestamp = new Date().toLocaleString('id-ID');
+            const status = data.heartRate > 100 ? 'STRESS' : 'RELAX';
+            const statusClass = data.heartRate > 100 
+                ? 'text-blue-600 text-[10px] font-bold border border-blue-200 bg-gradient-to-r from-blue-50 to-purple-50 px-3 py-1 rounded-full'
+                : 'text-green-600 text-[10px] font-bold border border-green-200 bg-gradient-to-r from-green-50 to-emerald-50 px-3 py-1 rounded-full';
+            
+            newRow.innerHTML = `
+                <td class="px-6 py-3 text-xs text-slate-600 font-medium">${data.email || '-'}</td>
+                <td class="px-6 py-3 text-xs font-mono text-slate-400">${timestamp}</td>
+                <td class="px-6 py-3 font-bold text-slate-800">${data.heartRate} <span class="text-xs text-red-500">BPM</span></td>
+                <td class="px-6 py-3 font-semibold text-slate-700">${parseFloat(data.temp).toFixed(1)}°C</td>
+                <td class="px-6 py-3">
+                    <span class="${statusClass}">${status}</span>
+                </td>
+            `;
+            
+            // Add animation
+            newRow.style.opacity = '0';
+            tbody.insertBefore(newRow, tbody.firstChild);
+            
+            // Fade in animation
+            setTimeout(() => {
+                newRow.style.transition = 'opacity 0.5s ease';
+                newRow.style.opacity = '1';
+            }, 10);
+            
+            // Keep only last 50 rows visible
+            while (tbody.children.length > 50) {
+                tbody.removeChild(tbody.lastChild);
+            }
+        }
+                
+        // ========== STATIC CHARTS (Firestore Historical Data) ==========
+        const chartData = fullData.slice(0, 50).reverse();
+        const labels = chartData.map((d, i) => i);
+        
+        const tempChart = new Chart(document.getElementById('tempChart'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: chartData.map(d => d.temp || 0),
+                    borderColor: '#f97316',
+                    backgroundColor: 'rgba(249,115,22,0.2)',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                ...commonOpt,
+                scales: { 
+                    x: { display: false },
+                    y: { 
+                        ticks: { color: '#94a3b8', font: { size: 10 } },
+                        grid: { color: 'rgba(148, 163, 184, 0.1)' }
+                    }
+                }
+            }
+        });
+        
+        // Update temp chart with live data
+        socket.on('sensorData', (data) => {
+            if (data.temp) {
+                const tempChartData = tempChart.data.datasets[0].data;
+                tempChartData.push(data.temp);
+                if (tempChartData.length > 50) tempChartData.shift();
+                tempChart.data.labels = Array.from({length: tempChartData.length}, (_, i) => i);
+                tempChart.update('none');
+            }
+        });
+        
+        // ========== STATISTICS CALCULATION ==========
         function calculateStats() {
             if (fullData.length === 0) return;
-
-            // Ambil Array Angka Saja
+            
             const bpmArray = fullData.map(d => d.heartRate).filter(v => v > 0);
             const tempArray = fullData.map(d => d.temp).filter(v => v > 0);
-
-            // Fungsi Helper
+            
             const getSum = (arr) => arr.reduce((a, b) => a + b, 0);
             const getAvg = (arr) => (getSum(arr) / arr.length).toFixed(1);
-
+            
             if (bpmArray.length > 0) {
                 document.getElementById('maxBPM').innerText = Math.max(...bpmArray);
                 document.getElementById('minBPM').innerText = Math.min(...bpmArray);
                 document.getElementById('avgBPM').innerText = getAvg(bpmArray);
             }
-
+            
             if (tempArray.length > 0) {
-                document.getElementById('maxTemp').innerText = Math.max(...tempArray) + "°";
-                document.getElementById('minTemp').innerText = Math.min(...tempArray) + "°";
+                document.getElementById('maxTemp').innerText = Math.max(...tempArray).toFixed(1) + "°";
+                document.getElementById('minTemp').innerText = Math.min(...tempArray).toFixed(1) + "°";
                 document.getElementById('avgTemp').innerText = getAvg(tempArray) + "°";
             }
         }
-        calculateStats(); // Jalankan fungsi saat load
-
-        // --- 2. CHARTS ---
-        const labels = chartData.map(d => d.id);
-        const commonOpt = {
-            responsive: true, maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: { x: { display: false } }, animation: false,
-            elements: { point: { radius: 0 } }
-        };
-
-        new Chart(document.getElementById('ecgChart'), {
-            type: 'line',
-            data: { labels: labels, datasets: [{ data: chartData.map(d => d.heartRate), borderColor: '#ef4444', backgroundColor: 'rgba(239,68,68,0.1)', borderWidth: 2, tension: 0.4, fill: true }] },
-            options: { ...commonOpt, scales: { x: { display: false }, y: { suggestedMin: 40, suggestedMax: 140 } } }
-        });
-
-        new Chart(document.getElementById('tempChart'), {
-            type: 'line',
-            data: { labels: labels, datasets: [{ data: chartData.map(d => d.temp), borderColor: '#f97316', backgroundColor: 'rgba(249,115,22,0.1)', borderWidth: 2, tension: 0.4, fill: true }] },
-            options: commonOpt
-        });
-
-        new Chart(document.getElementById('humChart'), {
-            type: 'line',
-            data: { labels: labels, datasets: [{ data: chartData.map(d => d.hum || 0), borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.1)', borderWidth: 2, tension: 0.4, fill: true }] },
-            options: commonOpt
-        });
-
-        // --- 3. STATUS & DOWNLOAD ---
-        function checkStatus() {
-            const el = document.getElementById('deviceStatus');
-            if (!latestData.createdAt) { el.innerText = "Offline"; return; }
-            const diff = (new Date().getTime() - new Date(latestData.createdAt).getTime()) / 1000;
-            if (diff < 15) el.innerHTML = '<span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span> <span class="text-green-400">ONLINE</span>';
-            else el.innerHTML = '<span class="w-2 h-2 bg-red-500 rounded-full"></span> <span class="text-red-400">OFFLINE</span>';
-        }
-        checkStatus();
-
+        calculateStats();
+        
+        // ========== CSV DOWNLOAD ==========
         function downloadCSV() {
-            let csv = "ID,Waktu,BPM,Suhu,Kelembaban,Status\n";
+            let csv = "User,Waktu,BPM,Suhu,AccX,AccY,AccZ,Status\n";
             fullData.forEach(r => {
-                csv += `${r.id},${r.createdAt},${r.heartRate},${r.temp},${r.hum||0},${r.heartRate>100?'Stress':'Relax'}\n`;
+                const status = r.heartRate > 100 ? 'Stress' : 'Relax';
+                const accX = r.mpu?.accX || 0;
+                const accY = r.mpu?.accY || 0;
+                const accZ = r.mpu?.accZ || 0;
+                csv += `"${r.email || '-'}","${r.timestamp || r.createdAt}",${r.heartRate},${r.temp},${accX},${accY},${accZ},${status}\n`;
             });
             const link = document.createElement("a");
-            link.href = encodeURI("data:text/csv;charset=utf-8," + csv);
-            link.download = "Data_Lengkap.csv";
+            link.href = "data:text/csv;charset=utf-8," + encodeURIComponent(csv);
+            link.download = "CalmReminder_Data_" + new Date().toISOString().split('T')[0] + ".csv";
             link.click();
         }
 
-        setTimeout(() => window.location.reload(), 3000);
+        // ========== LED CONTROL FUNCTIONS ==========
+        let ledState = 'unknown';
+        let ledMode = 'auto'; // Track current mode (auto/manual)
+
+        // 1. Fungsi Klik Tombol Manual ON (Merah)
+        function ledOn() {
+            socket.emit('led-control', 'on');
+            ledMode = 'manual'; 
+            // UI akan diupdate lewat socket.on('led-status') dari server
+        }
+
+        // 2. Fungsi Klik Tombol Manual OFF (Hijau)
+        function ledOff() {
+            socket.emit('led-control', 'off');
+            ledMode = 'manual';
+            // UI akan diupdate lewat socket.on('led-status') dari server
+        }
+
+        // 3. Fungsi Klik Tombol AUTO
+        function ledAuto() {
+            socket.emit('led-control', 'auto');
+            ledMode = 'auto';
+            updateLedStatus('auto', 'Mode Otomatis Aktif');
+            addLedLog('🤖 Mode AUTO diaktifkan - Backend mengambil kendali');
+        }
+
+        // 4. Update Tampilan Indikator di UI (Tailwind Based)
+        function updateLedStatus(state, message) {
+            const indicator = document.getElementById('ledStatusIndicator');
+            if (!indicator) return;
+            ledState = state;
+            
+            if (state === 'on') {
+                indicator.innerHTML = `
+                    <span class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+                    <span class="text-xs font-bold text-red-600">LED MERAH ON</span>
+                `;
+                indicator.className = 'flex items-center gap-2 bg-gradient-to-r from-red-100 to-rose-100 px-3 py-1.5 rounded-full border border-red-200';
+            } else if (state === 'off') {
+                indicator.innerHTML = `
+                    <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                    <span class="text-xs font-bold text-green-600">LED HIJAU ON</span>
+                `;
+                indicator.className = 'flex items-center gap-2 bg-gradient-to-r from-green-100 to-emerald-100 px-3 py-1.5 rounded-full border border-green-200';
+            } else if (state === 'auto') {
+                indicator.innerHTML = `
+                    <span class="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></span>
+                    <span class="text-xs font-bold text-blue-600">AUTO MODE ACTIVE</span>
+                `;
+                indicator.className = 'flex items-center gap-2 bg-gradient-to-r from-blue-100 to-indigo-100 px-3 py-1.5 rounded-full border border-blue-200';
+            } else {
+                indicator.innerHTML = `
+                    <span class="w-2 h-2 bg-yellow-500 rounded-full animate-pulse"></span>
+                    <span class="text-xs font-bold text-yellow-600">${message || 'Menunggu...'}</span>
+                `;
+                indicator.className = 'flex items-center gap-2 bg-yellow-100 px-3 py-1.5 rounded-full border border-yellow-200';
+            }
+        }
+
+        // 5. Fungsi Log Aktivitas
+        function addLedLog(message) {
+            const logContainer = document.getElementById('ledActivityLog');
+            if (!logContainer) return;
+            const timestamp = new Date().toLocaleTimeString('id-ID');
+            
+            if (logContainer.querySelector('.text-slate-400') && logContainer.children.length === 1) {
+                logContainer.innerHTML = '';
+            }
+            
+            const logEntry = document.createElement('div');
+            logEntry.className = 'opacity-0 transition-opacity duration-300 text-sm py-1 border-b border-slate-50 last:border-0';
+            logEntry.innerHTML = `<span class="text-slate-400 text-xs">[${timestamp}]</span> ${message}`;
+            
+            logContainer.insertBefore(logEntry, logContainer.firstChild);
+            
+            setTimeout(() => {
+                logEntry.classList.remove('opacity-0');
+            }, 10);
+            
+            while (logContainer.children.length > 10) {
+                logContainer.removeChild(logContainer.lastChild);
+            }
+        }
+
+        // 6. Listen for LED status updates from server (SANGAT PENTING)
+       // Di file UI Dashboard
+        socket.on('led-status', (data) => {
+            console.log('📡 LED Update Received:', data);
+            
+            // 1. Update Indikator Visual (Lampu/Bulatan animasi)
+            updateLedStatus(data.state, data.message);
+            
+            // 2. Tentukan warna teks log berdasarkan status
+            const typeLabel = data.autoMode ? '🤖 AUTO:' : '👤 MANUAL:';
+            const colorClass = (data.state === 'on') ? 'text-red-600' : 'text-green-600';
+            
+            // 3. Tambahkan ke log
+            // Gunakan data.message langsung dari server agar tidak tertukar lagi
+            addLedLog(`<span class="${colorClass} font-bold">${typeLabel}</span> ${data.message}`);
+        });
+
+        // 7. Sinkronisasi awal saat halaman di-refresh
+        socket.on('auto-mode-status', (isAuto) => {
+            ledMode = isAuto ? 'auto' : 'manual';
+            if (isAuto) updateLedStatus('auto');
+        });
+
     </script>
 </body>
 </html>
